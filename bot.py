@@ -168,12 +168,40 @@ async def popup_check(interaction: discord.Interaction):
     if not is_hosting:
         await interaction.response.send_message("No one is hosting a tournament.")
 
-@bot.tree.command(name="hostdraft", description="Download the draft maker (Host+ only)")
-async def host_draft(interaction: discord.Interaction):
+@bot.tree.command(name="generatedraft", description="Generate random teams from a list of players (Host+ only)")
+@app_commands.describe(players="List of players separated by commas", teams="Number of teams to create")
+async def generate_draft_cmd(interaction: discord.Interaction, players: str, teams: int = 2):
     if not any(r.name in [HOST_ROLE, STAFF_DEPUTY_ROLE, STAFF_ROLE] for r in interaction.user.roles):
         await notify_unauthorized(interaction, "Host+")
         return
-    await interaction.response.send_message(f"🔗 **Download Draft Maker:** https://limewire.com/d/HmIA7#VXU5pAzYsd\n\n*Developed by Swanic*")
+
+    player_list = [p.strip() for p in players.split(",") if p.strip()]
+    
+    if len(player_list) < teams:
+        await interaction.response.send_message(f"⚠️ Not enough players! You need at least {teams} players for {teams} teams.", ephemeral=True)
+        return
+
+    random.shuffle(player_list)
+    teams_list = [[] for _ in range(teams)]
+    for i, player in enumerate(player_list):
+        teams_list[i % teams].append(player)
+
+    embed = discord.Embed(
+        title="🏟️ SIEGE CIRCUIT DRAFT",
+        description="The teams have been randomized!",
+        color=0xf6c400,
+        timestamp=datetime.datetime.utcnow()
+    )
+    
+    for i, team in enumerate(teams_list):
+        embed.add_field(
+            name=f"▶ TEAM {i+1} ◀",
+            value="\n".join([f"• {p}" for p in team]),
+            inline=True
+        )
+    
+    embed.set_footer(text="GLHF! | Developed by Swanic")
+    await interaction.response.send_message(embed=embed)
 
 @bot.tree.command(name="modguild", description="View the moderation guide (Host+ only)")
 async def mod_guide(interaction: discord.Interaction):
