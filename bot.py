@@ -56,11 +56,20 @@ async def notify_unauthorized(interaction: discord.Interaction, required_role: s
         await log_channel.send(f"{staff_role.mention} | Unauthorized command attempt by {interaction.user.mention} in {interaction.channel.mention}.")
 
 async def get_latest_msg(guild, channel_name):
-    channel = discord.utils.get(guild.text_channels, name=channel_name)
-    if channel:
-        async for message in channel.history(limit=1):
-            return message.content
-    return "Channel not found or empty."
+    try:
+        # Try finding by name or ID
+        channel = discord.utils.get(guild.text_channels, name=channel_name)
+        if not channel:
+            # Try to find a channel that contains the name (more flexible)
+            channel = next((c for c in guild.text_channels if channel_name.replace(" ", "").lower() in c.name.replace(" ", "").lower()), None)
+            
+        if channel:
+            async for message in channel.history(limit=1):
+                return message.content
+            return "⚠️ The channel is empty."
+        return f"⚠️ Channel '{channel_name}' not found. Please check the name!"
+    except Exception as e:
+        return f"❌ Error fetching message: {e}"
 
 # --- EVENTS ---
 
@@ -103,8 +112,9 @@ async def sync(ctx):
 
 @bot.tree.command(name="rules", description="Shows the server rules")
 async def rules(interaction: discord.Interaction):
+    await interaction.response.defer()
     content = await get_latest_msg(interaction.guild, RULES_CHANNEL)
-    await interaction.response.send_message(f"**Server Rules:**\n\n{content}\n\n*Developed by Swanic*")
+    await interaction.followup.send(f"**Server Rules:**\n\n{content}\n\n*Developed by Swanic*")
 
 @bot.tree.command(name="popuprules", description="Shows the popup rules")
 async def popup_rules(interaction: discord.Interaction):
