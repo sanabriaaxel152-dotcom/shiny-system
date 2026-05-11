@@ -23,12 +23,12 @@ HOST_ROLE = "Host"
 MEMBER_ROLE = "Member"
 PC_CHECKED_ROLE = "PC Checked"
 
-# Channel Names
-RULES_CHANNEL = "📜┃rules"
-SERVER_ANNOUNCEMENT_CHANNEL = "📣┃server-announcement"
-STAFF_ANNOUNCEMENT_CHANNEL = "📣┃staff-anouncements"
-MOD_GUIDE_CHANNEL = "🗃️┃moderation-guide"
-BOOSTER_CHANNEL = "🚀┃boosters"
+# Channel Names (Simple versions for easier finding)
+RULES_CHANNEL = "rules"
+SERVER_ANNOUNCEMENT_CHANNEL = "announcement"
+STAFF_ANNOUNCEMENT_CHANNEL = "staff-anouncements"
+MOD_GUIDE_CHANNEL = "moderation-guide"
+BOOSTER_CHANNEL = "boosters"
 
 # Forbidden words for Anti-Raid
 FORBIDDEN_WORDS = ["nuke", "raid", "destroy", "grief"]
