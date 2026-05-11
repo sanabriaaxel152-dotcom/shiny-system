@@ -48,7 +48,7 @@ bot = MyBot()
 # --- UTILS & CHECKS ---
 
 async def notify_unauthorized(interaction: discord.Interaction, required_role: str):
-    await interaction.response.send_message(f"⚠️ You need to be higher than **{required_role}** to execute this command.", ephemeral=True)
+    await interaction.response.send_message(f"⚠️ Failed to execute command: You must be **{required_role}** to use this.", ephemeral=True)
     # Notify Staff Deputy
     staff_role = discord.utils.get(interaction.guild.roles, name=STAFF_DEPUTY_ROLE)
     if staff_role:
@@ -110,12 +110,6 @@ async def sync(ctx):
 
 # --- SLASH COMMANDS ---
 
-@bot.tree.command(name="rules", description="Shows the server rules")
-async def rules(interaction: discord.Interaction):
-    await interaction.response.defer()
-    content = await get_latest_msg(interaction.guild, RULES_CHANNEL)
-    await interaction.followup.send(f"**Server Rules:**\n\n{content}\n\n*Developed by Swanic*")
-
 @bot.tree.command(name="popuprules", description="Shows the popup rules")
 async def popup_rules(interaction: discord.Interaction):
     await interaction.response.send_message("**Popup Rules:**\n1. Be respectful\n2. No toxicity\n3. Follow host instructions.\n\n*Developed by Swanic*")
@@ -168,40 +162,12 @@ async def popup_check(interaction: discord.Interaction):
     if not is_hosting:
         await interaction.response.send_message("No one is hosting a tournament.")
 
-@bot.tree.command(name="generatedraft", description="Generate random teams from a list of players (Host+ only)")
-@app_commands.describe(players="List of players separated by commas", teams="Number of teams to create")
-async def generate_draft_cmd(interaction: discord.Interaction, players: str, teams: int = 2):
+@bot.tree.command(name="hostdraft", description="Download the draft maker (Host+ only)")
+async def host_draft(interaction: discord.Interaction):
     if not any(r.name in [HOST_ROLE, STAFF_DEPUTY_ROLE, STAFF_ROLE] for r in interaction.user.roles):
         await notify_unauthorized(interaction, "Host+")
         return
-
-    player_list = [p.strip() for p in players.split(",") if p.strip()]
-    
-    if len(player_list) < teams:
-        await interaction.response.send_message(f"⚠️ Not enough players! You need at least {teams} players for {teams} teams.", ephemeral=True)
-        return
-
-    random.shuffle(player_list)
-    teams_list = [[] for _ in range(teams)]
-    for i, player in enumerate(player_list):
-        teams_list[i % teams].append(player)
-
-    embed = discord.Embed(
-        title="🏟️ SIEGE CIRCUIT DRAFT",
-        description="The teams have been randomized!",
-        color=0xf6c400,
-        timestamp=datetime.datetime.utcnow()
-    )
-    
-    for i, team in enumerate(teams_list):
-        embed.add_field(
-            name=f"▶ TEAM {i+1} ◀",
-            value="\n".join([f"• {p}" for p in team]),
-            inline=True
-        )
-    
-    embed.set_footer(text="GLHF! | Developed by Swanic")
-    await interaction.response.send_message(embed=embed)
+    await interaction.response.send_message(f"🔗 **Download Draft Maker:** https://limewire.com/d/exHFS#VIlYo8thlV\n\n*Developed by Swanic*")
 
 @bot.tree.command(name="modguild", description="View the moderation guide (Host+ only)")
 async def mod_guide(interaction: discord.Interaction):
